@@ -165,7 +165,7 @@
         };
         north.addTo(map);
 
-        // Helper keamanan teks & pencocokan foto
+        // Helper keamanan teks & perhitungan luas geodesik WGS 84 (m^2)
         function escapeHtml(text) {
             return String(text)
                 .replace(/&/g, '&amp;')
@@ -175,6 +175,67 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function formatAngkaID(nilai) {
+            return nilai.toLocaleString('id-ID', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function hitungLuasRing(coords) {
+            if (!Array.isArray(coords) || coords.length < 3) return 0;
+            var R = 6378137;
+            var rad = Math.PI / 180;
+            var pts = coords.slice();
+            var first = pts[0];
+            var last = pts[pts.length - 1];
+            if (first && last && first[0] === last[0] && first[1] === last[1]) {
+                pts.pop();
+            }
+            var n = pts.length;
+            if (n < 3) return 0;
+            var total = 0;
+            for (var i = 0; i < n; i++) {
+                var p1 = pts[i];
+                var p2 = pts[(i + 1) % n];
+                var p3 = pts[(i + 2) % n];
+                total += (p3[0] - p1[0]) * rad * Math.sin(p2[1] * rad);
+            }
+            return Math.abs(total * R * R / 2);
+        }
+
+        function hitungLuasPolygon(rings) {
+            if (!Array.isArray(rings) || rings.length === 0) return 0;
+            var luas = hitungLuasRing(rings[0]);
+            for (var i = 1; i < rings.length; i++) {
+                luas -= hitungLuasRing(rings[i]);
+            }
+            return luas > 0 ? luas : 0;
+        }
+
+        function hitungLuasGeoJSON(geometry) {
+            if (!geometry) return 0;
+            if (geometry.type === 'Polygon') {
+                return hitungLuasPolygon(geometry.coordinates);
+            }
+            if (geometry.type === 'MultiPolygon') {
+                var sum = 0;
+                for (var i = 0; i < geometry.coordinates.length; i++) {
+                    sum += hitungLuasPolygon(geometry.coordinates[i]);
+                }
+                return sum;
+            }
+            if (geometry.type === 'GeometryCollection' && Array.isArray(geometry.geometries)) {
+                var total = 0;
+                for (var j = 0; j < geometry.geometries.length; j++) {
+                    total += hitungLuasGeoJSON(geometry.geometries[j]);
+                }
+                return total;
+            }
+            return 0;
+        }
+
+        // Pencocokan foto fasilitas
         function normalisasi(text) {
             return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
         }
@@ -243,6 +304,23 @@
             return html;
         }
 
+        function buatPopupWilayah(namaWilayah, luasM2) {
+            var luasKm2 = luasM2 > 0 ? formatAngkaID(luasM2 / 1e6) + ' km&sup2;' : 'Tidak tersedia';
+            var luasHa  = luasM2 > 0 ? formatAngkaID(luasM2 / 1e4) + ' ha' : 'Tidak tersedia';
+
+            return '<div style="font-family:system-ui,-apple-system,sans-serif;min-width:210px;">'
+                 + '<div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #e5e7eb;">'
+                 + 'Wilayah: ' + escapeHtml(namaWilayah)
+                 + '</div>'
+                 + '<table style="width:100%;border-collapse:collapse;font-size:12px;color:#374151;">'
+                 + '<tr><td style="padding:2px 8px 2px 0;color:#6b7280;">Kecamatan</td><td style="padding:2px 0;font-weight:600;">Pondok Aren</td></tr>'
+                 + '<tr><td style="padding:2px 8px 2px 0;color:#6b7280;">Luas (km&sup2;)</td><td style="padding:2px 0;font-weight:600;">' + luasKm2 + '</td></tr>'
+                 + '<tr><td style="padding:2px 8px 2px 0;color:#6b7280;">Luas (ha)</td><td style="padding:2px 0;font-weight:600;">' + luasHa + '</td></tr>'
+                 + '</table>'
+                 + '<div style="margin-top:6px;font-size:10px;color:#6b7280;">Dihitung otomatis dari poligon GeoJSON (WGS 84)</div>'
+                 + '</div>';
+        }
+
         // 1. Kantor Pemerintahan
         $.getJSON("assets/kantor_kelurahan.geojson", function(data) {
             var iconKantor = L.icon({
@@ -291,7 +369,7 @@
             }).addTo(faskes);
         });
 
-        // 4. Batas Wilayah
+        // 4. Batas Wilayah (dengan luas otomatis)
         $.getJSON("assets/kelurahan_pondok_aren.geojson", function(data) {
             L.geoJson(data, {
                 style: function(feature) {
@@ -300,7 +378,8 @@
                 },
                 onEachFeature: function(feature, layer) {
                     var namaWilayah = (feature.properties && feature.properties.name) || "Kecamatan Pondok Aren";
-                    layer.bindPopup("<b>Wilayah:</b> " + escapeHtml(namaWilayah));
+                    var luasM2 = hitungLuasGeoJSON(feature.geometry);
+                    layer.bindPopup(buatPopupWilayah(namaWilayah, luasM2), {maxWidth: 260});
                 }
             }).addTo(kelurahan);
         });

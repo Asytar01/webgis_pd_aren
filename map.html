@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Peta Interaktif - Kecamatan Pondok Aren</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- Plugin Lokal -->
+    <link rel="stylesheet" href="assets/leaflet.groupedlayercontrol.css" />
+    <script src="assets/leaflet.groupedlayercontrol.js"></script>
+    <link rel="stylesheet" href="assets/Control.MiniMap.css" />
+    <script src="assets/Control.MiniMap.js"></script>
+    <link rel="stylesheet" href="assets/L.Control.ZoomBar.css" />
+    <script src="assets/L.Control.ZoomBar.js"></script>
+    <link rel="stylesheet" href="assets/Leaflet.Coordinates-0.1.5.css" />
+    <script src="assets/Leaflet.Coordinates-0.1.5.min.js"></script>
+
+    <!-- Plugin CDN -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol@0.79.0/dist/L.Control.Locate.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol@0.79.0/dist/L.Control.Locate.min.js"></script>
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+        #map {
+            width: 100%;
+            height: 100vh;
+            min-height: 530px;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+
+    <script>
+        var kantor    = new L.LayerGroup();
+        var faskes    = new L.LayerGroup();
+        var kelurahan = new L.LayerGroup();
+
+        var GoogleSatelliteHybrid = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+            maxZoom: 22,
+            attribution: 'WebGIS Kecamatan Pondok Aren'
+        });
+
+        var Esri_NatGeoWorldMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri &mdash; National Geographic',
+            maxZoom: 16
+        });
+
+        var GoogleMaps = new L.TileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+            opacity: 1.0,
+            attribution: 'WebGIS Kecamatan Pondok Aren'
+        });
+
+        var GoogleRoads = new L.TileLayer('https://mt1.google.com/vt/lyrs=h&x={x}&y={y}&z={z}', {
+            opacity: 1.0,
+            attribution: 'WebGIS Kecamatan Pondok Aren'
+        });
+
+        var map = L.map('map', {
+            center: [-6.2665, 106.7115],
+            zoom: 13,
+            zoomControl: false,
+            layers: [GoogleSatelliteHybrid, kelurahan, kantor, faskes]
+        });
+
+        var baseLayers = {
+            'Google Satellite Hybrid': GoogleSatelliteHybrid,
+            'Esri_NatGeoWorldMap': Esri_NatGeoWorldMap,
+            'GoogleMaps': GoogleMaps,
+            'GoogleRoads': GoogleRoads
+        };
+
+        var groupedOverlays = {
+            "Peta Dasar": {
+                'Kantor Pemerintahan': kantor,
+                'Batas Wilayah Pondok Aren': kelurahan
+            },
+            "Peta Khusus": {
+                'Fasilitas Kesehatan (RS & Klinik)': faskes
+            }
+        };
+
+        var flatOverlays = {
+            'Kantor Pemerintahan': kantor,
+            'Fasilitas Kesehatan (RS & Klinik)': faskes,
+            'Batas Wilayah Pondok Aren': kelurahan
+        };
+
+        try {
+            if (typeof L.control.groupedLayers === 'function') {
+                L.control.groupedLayers(baseLayers, groupedOverlays).addTo(map);
+            } else {
+                L.control.layers(baseLayers, flatOverlays).addTo(map);
+            }
+        } catch (e) {
+            L.control.layers(baseLayers, flatOverlays).addTo(map);
+        }
+
+        try {
+            var osmUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+            var osm2 = new L.TileLayer(osmUrl, {minZoom: 0, maxZoom: 13});
+            new L.Control.MiniMap(osm2, {
+                toggleDisplay: true,
+                position: "bottomright",
+                aimingRectOptions: {color: "#ff1100", weight: 3},
+                shadowRectOptions: {color: "#0000AA", weight: 1, opacity: 0, fillOpacity: 0}
+            }).addTo(map);
+        } catch (e) { console.warn("MiniMap:", e); }
+
+        try {
+            L.Control.geocoder({position: "topleft", collapsed: true}).addTo(map);
+        } catch (e) { console.warn("Geocoder:", e); }
+
+        try {
+            L.control.locate({
+                position: "topleft",
+                drawCircle: true,
+                follow: true,
+                setView: true,
+                keepCurrentZoomLevel: true,
+                icon: "fa fa-location-arrow",
+                metric: false
+            }).addTo(map);
+        } catch (e) { console.warn("Locate:", e); }
+
+        try {
+            if (typeof L.Control.ZoomBar === 'function') {
+                new L.Control.ZoomBar({position: 'topleft'}).addTo(map);
+            } else {
+                L.control.zoom({position: 'topleft'}).addTo(map);
+            }
+        } catch (e) {
+            L.control.zoom({position: 'topleft'}).addTo(map);
+        }
+
+        try {
+            L.control.coordinates({
+                position: "bottomleft",
+                decimals: 4,
+                decimalSeperator: ",",
+                labelTemplateLat: "Latitude: {y}",
+                labelTemplateLng: "Longitude: {x}"
+            }).addTo(map);
+        } catch (e) { console.warn("Coordinates:", e); }
+
+        L.control.scale({metric: true, position: "bottomleft"}).addTo(map);
+
+        var north = L.control({position: "bottomleft"});
+        north.onAdd = function(map) {
+            var div = L.DomUtil.create("div", "info legend");
+            div.innerHTML = '<img src="assets/arah-mata-angin.png" style="width:130px;">';
+            return div;
+        };
+        north.addTo(map);
+
+        // 1. Kantor Pemerintahan
+        $.getJSON("assets/kantor_kelurahan.geojson", function(data) {
+            var iconKantor = L.icon({
+                iconUrl: 'assets/Marker-1.png',
+                iconSize: [24, 24]
+            });
+            L.geoJson(data, {
+                pointToLayer: function(feature, latlng) {
+                    var marker = L.marker(latlng, {icon: iconKantor});
+                    var nama = feature.properties.name || "Kantor Pemerintahan";
+                    marker.bindPopup("<b>Kantor:</b> " + nama);
+                    return marker;
+                }
+            }).addTo(kantor);
+        });
+
+        // 2. Rumah Sakit
+        $.getJSON("assets/rsu.geojson", function(data) {
+            var iconRS = L.icon({
+                iconUrl: 'assets/Marker-3.png',
+                iconSize: [24, 24]
+            });
+            L.geoJson(data, {
+                pointToLayer: function(feature, latlng) {
+                    var marker = L.marker(latlng, {icon: iconRS});
+                    var nama = feature.properties.name || "Rumah Sakit";
+                    marker.bindPopup("<b>Rumah Sakit:</b> " + nama);
+                    return marker;
+                }
+            }).addTo(faskes);
+        });
+
+        // 3. Klinik
+        $.getJSON("assets/poliklinik.geojson", function(data) {
+            var iconKlinik = L.icon({
+                iconUrl: 'assets/Marker-4.png',
+                iconSize: [22, 22]
+            });
+            L.geoJson(data, {
+                pointToLayer: function(feature, latlng) {
+                    var marker = L.marker(latlng, {icon: iconKlinik});
+                    var nama = feature.properties.name || "Klinik";
+                    marker.bindPopup("<b>Klinik:</b> " + nama);
+                    return marker;
+                }
+            }).addTo(faskes);
+        });
+
+        // 4. Batas Wilayah
+        $.getJSON("assets/kelurahan_pondok_aren.geojson", function(data) {
+            L.geoJson(data, {
+                style: function(feature) {
+                    var fillColor = (feature.properties && feature.properties.kode > 0) ? "#31a354" : "#78c679";
+                    return {color: "#ffffff", weight: 2, fillColor: fillColor, fillOpacity: 0.35};
+                },
+                onEachFeature: function(feature, layer) {
+                    var namaWilayah = feature.properties.name || "Kecamatan Pondok Aren";
+                    layer.bindPopup("<b>Wilayah:</b> " + namaWilayah);
+                }
+            }).addTo(kelurahan);
+        });
+    </script>
+</body>
+</html>

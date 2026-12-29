@@ -165,6 +165,84 @@
         };
         north.addTo(map);
 
+        // Helper keamanan teks & pencocokan foto
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function normalisasi(text) {
+            return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        }
+
+        function cariFotoKantor(nama) {
+            var t = normalisasi(nama);
+            if (t.indexOf('kpp') !== -1 || t.indexOf('pajak') !== -1) {
+                return 'foto/kantor_kpp_pratama_pd_aren.jfif';
+            }
+            if (t.indexOf('karya') !== -1) {
+                return 'foto/kel_pd_karya.jfif';
+            }
+            if (t.indexOf('betung') !== -1) {
+                return 'foto/kel_pd_betung.jfif';
+            }
+            if (t.indexOf('kacang') !== -1 && t.indexOf('barat') !== -1) {
+                return 'foto/kel_pd_kacang_barat.jfif';
+            }
+            return null;
+        }
+
+        function cariFotoFaskes(nama) {
+            var t = normalisasi(nama);
+            var isPkm = t.indexOf('puskesmas') !== -1 || t.indexOf('pkm') !== -1;
+            if (t.indexOf('mitra keluarga') !== -1) {
+                return 'foto/rs_mitra_keluarga.jfif';
+            }
+            if (isPkm && t.indexOf('jurang') !== -1 && t.indexOf('timur') !== -1) {
+                return 'foto/puskesmas_jurangmangu_timur.jfif';
+            }
+            if (isPkm && t.indexOf('kacang') !== -1 && t.indexOf('timur') !== -1) {
+                return 'foto/puskesmas_pd_kacang_timur.jfif';
+            }
+            if (isPkm && t.indexOf('betung') !== -1) {
+                return 'foto/puskesmas_pd_betung.jfif';
+            }
+            return null;
+        }
+
+        function buatPopup(label, nama, latlng, fotoPath) {
+            var namaAman = escapeHtml(nama);
+            var urlMaps = 'https://www.google.com/maps/search/?api=1&query='
+                        + latlng.lat.toFixed(6) + ',' + latlng.lng.toFixed(6);
+
+            var html = '<div style="font-family:system-ui,-apple-system,sans-serif;min-width:210px;">'
+                     + '<div style="font-size:13px;line-height:1.4;margin-bottom:8px;">'
+                     + '<b>' + escapeHtml(label) + ':</b> ' + namaAman
+                     + '</div>';
+
+            if (fotoPath) {
+                html += '<div style="margin-bottom:8px;">'
+                      + '<img src="' + fotoPath + '" alt="' + namaAman + '" '
+                      + 'style="width:100%;max-width:230px;height:130px;object-fit:cover;border-radius:6px;display:block;background:#f3f4f6;" '
+                      + 'onerror="this.parentNode.style.display=\'none\'">'
+                      + '<small style="color:#6b7280;display:block;margin-top:4px;font-size:11px;">Sumber: Dokumentasi online</small>'
+                      + '</div>';
+            }
+
+            html += '<a href="' + urlMaps + '" target="_blank" rel="noopener noreferrer" '
+                  + 'style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;'
+                  + 'background:#0d6efd;color:#ffffff;text-decoration:none;border-radius:6px;'
+                  + 'font-size:12px;font-weight:600;">'
+                  + '<i class="fas fa-map-marker-alt"></i> Buka Lokasi &amp; Foto di Google Maps'
+                  + '</a>'
+                  + '</div>';
+            return html;
+        }
+
         // 1. Kantor Pemerintahan
         $.getJSON("assets/kantor_kelurahan.geojson", function(data) {
             var iconKantor = L.icon({
@@ -174,8 +252,8 @@
             L.geoJson(data, {
                 pointToLayer: function(feature, latlng) {
                     var marker = L.marker(latlng, {icon: iconKantor});
-                    var nama = feature.properties.name || "Kantor Pemerintahan";
-                    marker.bindPopup("<b>Kantor:</b> " + nama);
+                    var nama = (feature.properties && feature.properties.name) || "Kantor Pemerintahan";
+                    marker.bindPopup(buatPopup("Kantor", nama, latlng, cariFotoKantor(nama)), {maxWidth: 260});
                     return marker;
                 }
             }).addTo(kantor);
@@ -190,14 +268,14 @@
             L.geoJson(data, {
                 pointToLayer: function(feature, latlng) {
                     var marker = L.marker(latlng, {icon: iconRS});
-                    var nama = feature.properties.name || "Rumah Sakit";
-                    marker.bindPopup("<b>Rumah Sakit:</b> " + nama);
+                    var nama = (feature.properties && feature.properties.name) || "Rumah Sakit";
+                    marker.bindPopup(buatPopup("Rumah Sakit", nama, latlng, cariFotoFaskes(nama)), {maxWidth: 260});
                     return marker;
                 }
             }).addTo(faskes);
         });
 
-        // 3. Klinik
+        // 3. Klinik & Puskesmas
         $.getJSON("assets/poliklinik.geojson", function(data) {
             var iconKlinik = L.icon({
                 iconUrl: 'assets/Marker-4.png',
@@ -206,8 +284,8 @@
             L.geoJson(data, {
                 pointToLayer: function(feature, latlng) {
                     var marker = L.marker(latlng, {icon: iconKlinik});
-                    var nama = feature.properties.name || "Klinik";
-                    marker.bindPopup("<b>Klinik:</b> " + nama);
+                    var nama = (feature.properties && feature.properties.name) || "Klinik / Puskesmas";
+                    marker.bindPopup(buatPopup("Klinik / Puskesmas", nama, latlng, cariFotoFaskes(nama)), {maxWidth: 260});
                     return marker;
                 }
             }).addTo(faskes);
@@ -221,8 +299,8 @@
                     return {color: "#ffffff", weight: 2, fillColor: fillColor, fillOpacity: 0.35};
                 },
                 onEachFeature: function(feature, layer) {
-                    var namaWilayah = feature.properties.name || "Kecamatan Pondok Aren";
-                    layer.bindPopup("<b>Wilayah:</b> " + namaWilayah);
+                    var namaWilayah = (feature.properties && feature.properties.name) || "Kecamatan Pondok Aren";
+                    layer.bindPopup("<b>Wilayah:</b> " + escapeHtml(namaWilayah));
                 }
             }).addTo(kelurahan);
         });

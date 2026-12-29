@@ -321,6 +321,80 @@
             font-size: 0.92rem;
         }
 
+        /* Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+            gap: 20px;
+        }
+
+        .gallery-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .gallery-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(17, 24, 39, 0.06);
+        }
+
+        .gallery-card img {
+            width: 100%;
+            height: 185px;
+            object-fit: cover;
+            display: block;
+            background: var(--bg-light);
+        }
+
+        .gallery-body {
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .gallery-tag {
+            display: inline-block;
+            align-self: flex-start;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: var(--primary-soft);
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .gallery-body h3 {
+            font-size: 1rem;
+            color: var(--dark);
+            margin-bottom: 4px;
+            line-height: 1.35;
+        }
+
+        .gallery-body p {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .gallery-link {
+            margin-top: auto;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .gallery-link:hover {
+            text-decoration: underline;
+        }
+
         /* Download Grid */
         .download-list {
             display: grid;
@@ -439,6 +513,7 @@
                 <li><a href="#hero">Home</a></li>
                 <li><a href="#map-section">Map</a></li>
                 <li><a href="#fitur">Layer Peta</a></li>
+                <li><a href="#galeri">Galeri</a></li>
                 <li><a href="#download">Download</a></li>
             </ul>
 
@@ -488,7 +563,7 @@
             <div class="section-header">
                 <div>
                     <h2 class="section-title">Peta Interaktif Pondok Aren</h2>
-                    <p class="section-subtitle">Klik marker atau area wilayah untuk melihat informasi detail. Gunakan kontrol layer di pojok kanan atas peta.</p>
+                    <p class="section-subtitle">Klik marker atau area wilayah untuk melihat informasi detail, foto perwakilan, serta tautan Google Maps.</p>
                 </div>
                 <a href="map.html" class="btn btn-outline btn-sm" target="_blank" rel="noopener">
                     Buka di Tab Baru
@@ -544,13 +619,106 @@
                         </svg>
                     </div>
                     <h3>Fasilitas Kesehatan (15 Titik)</h3>
-                    <p>Gabungan multi-marker 8 titik Rumah Sakit dan 7 titik Klinik lengkap dengan pop-up nama lokasi.</p>
+                    <p>Gabungan multi-marker 8 titik Rumah Sakit dan 7 titik Klinik lengkap dengan pop-up nama serta tautan Google Maps.</p>
                 </article>
             </div>
         </div>
     </section>
 
-    <section id="download">
+    <section id="galeri">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Galeri Fasilitas Wilayah</h2>
+                    <p class="section-subtitle">Dokumentasi foto perwakilan lokasi di Kecamatan Pondok Aren. Titik lainnya dapat dilihat langsung melalui tombol Google Maps di setiap pop-up peta.</p>
+                </div>
+            </div>
+
+            <div class="gallery-grid">
+                <article class="gallery-card">
+                    <img src="foto/rs_mitra_keluarga.jfif" alt="RS Mitra Keluarga" loading="lazy">
+                    <div class="gallery-body">
+                        <span class="gallery-tag">Rumah Sakit</span>
+                        <h3>RS Mitra Keluarga</h3>
+                        <p>Kecamatan Pondok Aren &middot; Sumber: Dokumentasi online</p>
+                        <a class="gallery-link" href="https://www.google.com/maps/search/?api=1&query=RS+Mitra+Keluarga+Pondok+Aren+Tangerang+Selatan" target="_blank" rel="noopener noreferrer">Lihat di Google Maps &rarr;</a>
+                    </div>
+                </article>
+
+                <article class="gallery-card">
+                    <img src="foto/puskesmas_jurangmangu_timur.jfif" alt="Puskesmas Jurangmangu Timur" loading="lazy">
+                    <div class="gallery-body">
+                        <span class="gallery-tag">Puskesmas</span>
+                        <h3>Puskesmas Jurangmangu Timur</h3>
+                        <p>Jurangmangu Timur &middot; Sumber: Dokumentasi online</p>
+                        <a class="gallery-link" href="https://www.google.com/maps/search/?api=1&query=Puskesmas+Jurangmangu+Timur+Tangerang+Selatan" target="_blank" rel="noopener noreferrer">Lihat di Google Maps &rarr;</a>
+                    </div>
+                </article>
+
+                <article class="gallery-card">
+                    <img src="foto/puskesmas_pd_kacang_timur.jfif" alt="UPT Puskesmas Pondok Kacang Timur" loading="lazy">
+                    <div class="gallery-body">
+                        <span class="gallery-tag">Puskesmas</span>
+                        <h3>UPT Puskesmas Pondok Kacang Timur</h3>
+                        <p>Jl. Gelora 1 No. 1A &middot; Sumber: Dokumentasi online</p>
+                        <a class="gallery-link" href="https://www.google.com/maps/search/?api=1&query=UPT+Puskesmas+Pondok+Kacang+Timur+Tangerang+Selatan" target="_blank" rel="noopener noreferrer">Lihat di Google Maps &rarr;</a>
+                    </div>
+                </article>
+
+                <article class="gallery-card">
+                    <img src="foto/puskesmas_pd_betung.jfif" alt="Puskesmas Pondok Betung" loading="lazy">
+                    <div class="gallery-body">
+                        <span class="gallery-tag">Puskesmas</span>
+                        <h3>Puskesmas Pondok Betung</h3>
+                        <p>Pondok Betung &middot; Sumber: Dokumentasi online</p>
+                        <a class="gallery-link" href="https://www.google.com/maps/search/?api=1&query=Puskesmas+Pondok+Betung+Tangerang+Selatan" target="_blank" rel="noopener noreferrer">Lihat di Google Maps &rarr;</a>
+                    </div>
+                </article>
+
+                <article class="gallery-card">
+                    <img src="foto/kantor_kpp_pratama_pd_aren.jfif" alt="KPP Pratama Pondok Aren" loading="lazy">
+                    <div class="gallery-body">
+                        <span class="gallery-tag">Kantor Pemerintahan</span>
+                        <h3>KPP Pratama Pondok Aren</h3>
+                        <p>Jl. Bintaro Utama Sektor V &middot; Sumber: Dokumentasi online</p>
+                        <a class="gallery-link" href="https://www.google.com/maps/search/?api=1&query=KPP+Pratama+Pondok+Aren+Tangerang+Selatan" target="_blank" rel="noopener noreferrer">Lihat di Google Maps &rarr;</a>
+                    </div>
+                </article>
+
+                <article class="gallery-card">
+                    <img src="foto/kel_pd_karya.jfif" alt="Kantor Lurah Pondok Karya" loading="lazy">
+                    <div class="gallery-body">
+                        <span class="gallery-tag">Kantor Pemerintahan</span>
+                        <h3>Kantor Lurah Pondok Karya</h3>
+                        <p>Pondok Karya &middot; Sumber: Dokumentasi online</p>
+                        <a class="gallery-link" href="https://www.google.com/maps/search/?api=1&query=Kantor+Lurah+Pondok+Karya+Tangerang+Selatan" target="_blank" rel="noopener noreferrer">Lihat di Google Maps &rarr;</a>
+                    </div>
+                </article>
+
+                <article class="gallery-card">
+                    <img src="foto/kel_pd_betung.jfif" alt="Kantor Kelurahan Pondok Betung" loading="lazy">
+                    <div class="gallery-body">
+                        <span class="gallery-tag">Kantor Pemerintahan</span>
+                        <h3>Kantor Kelurahan Pondok Betung</h3>
+                        <p>Pondok Betung &middot; Sumber: Dokumentasi online</p>
+                        <a class="gallery-link" href="https://www.google.com/maps/search/?api=1&query=Kantor+Kelurahan+Pondok+Betung+Tangerang+Selatan" target="_blank" rel="noopener noreferrer">Lihat di Google Maps &rarr;</a>
+                    </div>
+                </article>
+
+                <article class="gallery-card">
+                    <img src="foto/kel_pd_kacang_barat.jfif" alt="Kantor Kelurahan Pondok Kacang Barat" loading="lazy">
+                    <div class="gallery-body">
+                        <span class="gallery-tag">Kantor Pemerintahan</span>
+                        <h3>Kantor Kelurahan Pondok Kacang Barat</h3>
+                        <p>Pondok Kacang Barat &middot; Sumber: Dokumentasi online</p>
+                        <a class="gallery-link" href="https://www.google.com/maps/search/?api=1&query=Kantor+Kelurahan+Pondok+Kacang+Barat+Tangerang+Selatan" target="_blank" rel="noopener noreferrer">Lihat di Google Maps &rarr;</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="download" class="section-alt">
         <div class="container">
             <div class="section-header">
                 <div>
